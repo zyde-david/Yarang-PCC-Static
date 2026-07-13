@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>รพ.สต.ยะรัง PCC Tools</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Sarabun', sans-serif; background: #f1f5f9; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap');
+        .container { background: white; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.08); padding: 40px; max-width: 600px; width: 100%; }
+        h1 { color: #0f766e; text-align: center; margin-bottom: 8px; font-weight: 700; }
+        .subtitle { text-align: center; color: #64748b; margin-bottom: 32px; }
+        .card { display: flex; align-items: center; gap: 16px; padding: 20px; border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 16px; text-decoration: none; color: inherit; transition: all 0.2s; }
+        .card:hover { border-color: #0f766e; box-shadow: 0 4px 20px rgba(15,118,110,0.1); transform: translateY(-2px); }
+        .icon { width: 56px; height: 56px; background: #ecfeff; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+        .card:nth-child(2) .icon { background: #f0fdf4; }
+        .card:nth-child(3) .icon { background: #fffbeb; }
+        .info h3 { color: #1e293b; font-weight: 600; margin-bottom: 4px; }
+        .info p { color: #64748b; font-size: 14px; }
+        .footer { text-align: center; color: #94a3b8; font-size: 12px; margin-top: 32px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏥 รพ.สต.ยะรัง PCC Tools</h1>
+        <p class="subtitle">เครื่องมือช่วยงานสาธารณสุข — Static Edition</p>
+        
+        <a href="/envelope/" class="card">
+            <div class="icon">📮</div>
+            <div class="info">
+                <h3>พิมพ์ซองจดหมายอัตโนมัติ</h3>
+                <p>Layout 220×110mm, ฟอนต์ TH Sarabun IT ๙, พร้อมพิมพ์ทันที</p>
+            </div>
+        </a>
+        
+        <a href="/epi-map/" class="card">
+            <div class="icon">🗺️</div>
+            <div class="info">
+                <h3>แผนที่ระบาดวิทยา</h3>
+                <p>กรองหมู่บ้าน, สถานะเคส, ส่องบ้านผ่าน Google Maps, พร้อม Badge สี</p>
+            </div>
+        </a>
+        
+        <a href="/mojibake/" class="card">
+            <div class="icon">🔧</div>
+            <div class="info">
+                <h3>กู้คืนภาษาไทยต่างดาว (Mojibake)</h3>
+                <p>แปลง UTF-8 ↔ TIS-620/CP1252 อัตโนมัติ, รองรับสัญลักษณ์พิเศษ</p>
+            </div>
+        </a>
+        
+        <div class="footer">
+            รพ.สต.ยะรัง | Deployed via GitHub Pages | Static tools only
+        </div>
+    </div>
+</body>
+</html>

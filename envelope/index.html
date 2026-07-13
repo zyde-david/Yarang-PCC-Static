@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>ระบบพิมพ์ซองจดหมายอัตโนมัติ (TH Sarabun IT ๙)</title>
+    
+    <!-- ดึงฟอนต์คลังมาตรฐาน TH Sarabun IT ๙ และ TH Sarabun New ออนไลน์ -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,400;0,700;1,400;1,700&display=swap">
+    
+    <style>
+        /* จัดการกระดาษสำหรับเครื่องพิมพ์ - แนวนอนตรงกับระบบเบราว์เซอร์ */
+        @page {
+            size: 220mm 110mm landscape; 
+            margin: 0 !important;
+        }
+
+        /* นำเข้าและตั้งค่าฟอนต์ TH Sarabun IT ๙ */
+        @font-face {
+            font-family: 'TH Sarabun IT ๙';
+            src: local('TH Sarabun IT ๙'), local('THSarabunIT๙'), local('TH Sarabun PSK');
+        }
+
+        body { 
+            margin: 0; 
+            padding: 0;
+            font-family: "TH Sarabun IT ๙", "TH Sarabun PSK", "Sarabun", sans-serif;
+            -webkit-print-color-adjust: exact;
+        }
+
+        @media print {
+            .no-print { 
+                display: none !important; 
+            }
+            body { 
+                background: none; 
+            }
+        }
+
+        /* รูปแบบหน้าตาซองจดหมาย (แนวนอน) */
+        .envelope {
+            width: 220mm;        
+            height: 110mm;       
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25pt; 
+            text-align: center;
+            font-weight: bold;
+            padding: 10px;
+            
+            /* บังคับไม่ให้เกิดหน้าว่างเด็ดขาด */
+            page-break-inside: avoid;
+            page-break-after: always; 
+            overflow: hidden;
+        }
+
+        /* สำหรับแสดงผลบนหน้าจอคอมพิวเตอร์เท่านั้น */
+        @media screen {
+            body { 
+                background: #f0f2f5; 
+                padding: 20px; 
+            }
+            .container {
+                max-width: 800px;
+                margin: 0 auto;
+                background: white;
+                padding: 30px;
+                border-radius: 8px;
+                box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            }
+            
+            /* สไตล์ตารางรายชื่อประจำ */
+            .school-table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 20px;
+            }
+            .school-table th, .school-table td {
+                border: 1px solid #ddd;
+                padding: 10px;
+                text-align: left;
+            }
+            .school-table th {
+                background-color: #f8f9fa;
+                font-weight: bold;
+            }
+            .school-table tr:hover {
+                background-color: #f1f3f5;
+            }
+            .checkbox-cell {
+                text-align: center !important;
+                width: 50px;
+            }
+            .checkbox-cell input {
+                width: 18px;
+                height: 18px;
+                cursor: pointer;
+            }
+
+            /* ปรับแต่งกล่องวิธีตั้งค่าแบบจัดวาง ซ้าย-ขวา */
+            .settings-flex-box {
+                background: #eef2f7;
+                padding: 20px;
+                border-radius: 6px;
+                margin-bottom: 20px;
+                border-left: 5px solid #007bff;
+                display: flex;
+                justify-content: space-between;
+                align-items: stretch;
+                gap: 20px;
+            }
+            .settings-text {
+                font-size: 15px;
+                line-height: 1.6;
+                flex: 1;
+            }
+            .settings-image-area {
+                width: 240px;
+                height: auto;
+                background: #ffffff;
+                border: 1px solid #ccc;
+                border-radius: 4px;
+                display: flex;
+                align-items: flex-start;
+                justify-content: center;
+                overflow: hidden;
+            }
+            .settings-image-area img {
+                width: 100%;
+                height: auto;
+                display: block;
+            }
+
+            .instruction-box {
+                background: #fff9e6;
+                padding: 20px;
+                border-radius: 6px;
+                margin-bottom: 20px;
+                border-left: 5px solid #ff9800;
+                font-size: 15px;
+                line-height: 1.6;
+            }
+            .green-text {
+                color: #2e7d32;
+                font-weight: bold;
+            }
+            .red-alert-text {
+                color: #c62828;
+                font-weight: bold;
+                background: #ffcdd2;
+                padding: 2px 6px;
+                border-radius: 4px;
+            }
+            
+            /* แผนภาพจำลองโครงสร้างถาดพิมพ์พร้อมตัวล็อคสีเขียวตามรูปภาพ */
+            .tray-container {
+                position: relative;
+                display: inline-block;
+                border: 3px solid #666;
+                background: #e0e0e0;
+                padding: 15px 50px;
+                margin-top: 10px;
+                border-radius: 4px;
+                text-align: center;
+            }
+            
+            .green-guide-left, .green-guide-right {
+                position: absolute;
+                top: 25px;
+                bottom: 25px;
+                width: 4px;
+                background: #2e7d32;
+                border-radius: 2px;
+            }
+            .green-guide-left { left: 40px; }
+            .green-guide-right { right: 40px; }
+
+            .arrow-left, .arrow-right {
+                position: absolute;
+                top: 50%;
+                transform: translateY(-50%);
+                font-size: 24px;
+                color: #2e7d32;
+                font-weight: bold;
+            }
+            .arrow-left { left: 10px; }
+            .arrow-right { right: 10px; }
+
+            .envelope-diagram {
+                border: 2px dashed #000;
+                background: #ffffff;
+                width: 70px;
+                height: 140px;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                font-size: 11px;
+                font-weight: bold;
+                padding: 5px 0;
+                box-sizing: border-box;
+                position: relative;
+                z-index: 2;
+            }
+            .flap-line {
+                position: absolute;
+                left: 0;
+                top: 0;
+                bottom: 0;
+                width: 15px;
+                border-right: 2px solid #ff0000;
+                background: #fff0f0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 9px;
+                color: #ff0000;
+            }
+
+            textarea {
+                width: 100%;
+                padding: 10px;
+                border: 1px solid #ccc;
+                border-radius: 4px;
+                box-sizing: border-box;
+                font-size: 16px;
+                font-family: inherit;
+            }
+            
+            .btn-group {
+                display: flex;
+                gap: 10px;
+                margin-bottom: 15px;
+            }
+            .btn-select {
+                background: #6c757d;
+                color: white;
+                border: none;
+                padding: 6px 12px;
+                font-size: 14px;
+                border-radius: 4px;
+                cursor: pointer;
+            }
+            .btn-select:hover { background: #5a6268; }
+
+            button.btn-main {
+                background: #007bff;
+                color: white;
+                border: none;
+                padding: 15px 25px;
+                font-size: 18px;
+                font-weight: bold;
+                border-radius: 4px;
+                cursor: pointer;
+                width: 100%;
+                font-family: inherit;
+            }
+            button.btn-main:hover {
+                background: #0056b3;
+            }
+            .envelope { 
+                background: white; 
+                margin: 20px auto; 
+                box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+                border: 1px solid #ccc;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="no-print container">
+        <h2 style="margin-top: 0; color: #333; text-align: center;">✉️ เครื่องมือพิมพ์ซองจดหมายด่วน (Bulk Envelope Printer)</h2>
+        
+        <!-- ส่วนที่ 1: ตารางเช็คลิสต์โรงเรียนที่ส่งเป็นประจำ -->
+        <p style="font-size: 16px; font-weight: bold; margin-bottom: 8px;">🏫 เลือกรายชื่อโรงเรียนประจำที่ต้องการพิมพ์:</p>
+        
+        <div class="btn-group">
+            <button type="button" class="btn-select" onclick="toggleAllCheckboxes(true)">☑️ เลือกทั้งหมด</button>
+            <button type="button" class="btn-select" onclick="toggleAllCheckboxes(false)">⬜ ยกเลิกทั้งหมด</button>
+        </div>
+
+        <table class="school-table">
+            <thead>
+                <tr>
+                    <th class="checkbox-cell">พิมพ์</th>
+                    <th>ชื่อโรงเรียนประจำ</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="checkbox-cell"><input type="checkbox" class="school-cb" value="โรงเรียนบ้านต้นทุเรียน" checked></td>
+                    <td>โรงเรียนบ้านต้นทุเรียน</td>
+                </tr>
+                <tr>
+                    <td class="checkbox-cell"><input type="checkbox" class="school-cb" value="โรงเรียนอนุสรณ์ศาสน์วิทยา" checked></td>
+                    <td>โรงเรียนอนุสรณ์ศาสนวิทยา </td>
+                </tr>
+                <tr>
+                    <td class="checkbox-cell"><input type="checkbox" class="school-cb" value="โรงเรียนพิทักษ์ศาสน์วิทยามูลนิธิ" checked></td>
+                    <td>โรงเรียนพิทักษ์ศาสน์วิทยามูลนิธิ</td>
+                </tr>
+                <tr>
+                    <td class="checkbox-cell"><input type="checkbox" class="school-cb" value="โรงเรียนมูลนิธิสันติวิทยา" checked></td>
+                    <td>โรงเรียนมูลนิธิสันติวิทยา</td>
+                </tr>
+                <tr>
+                    <td class="checkbox-cell"><input type="checkbox" class="school-cb" value="โรงเรียนชุมชนบ้านพงสตา" checked></td>
+                    <td>โรงเรียนชุมชนบ้านพงสตา</td>
+                </tr>
+                <tr>
+                    <td class="checkbox-cell"><input type="checkbox" class="school-cb" value="โรงเรียนอนุบาลยะรัง" checked></td>
+                    <td>โรงเรียนอนุบาลยะรัง</td>
+                </tr>
+                <tr>
+                    <td class="checkbox-cell"><input type="checkbox" class="school-cb" value="โรงเรียนประสานวิทยามูลนิธิ" checked></td>
+                    <td>โรงเรียนประสานวิทยามูลนิธิ</td>
+                </tr>
+                <tr>
+                    <td class="checkbox-cell"><input type="checkbox" class="school-cb" value="โรงเรียนบ้านกรือเซะ" checked></td>
+                    <td>โรงเรียนบ้านกรือเซะ</td>
+                </tr>
+                <tr>
+                    <td class="checkbox-cell"><input type="checkbox" class="school-cb" value="โรงเรียนผดุงศาสน์วิทยา" checked></td>
+                    <td>โรงเรียนผดุงศาสน์วิทยา </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- ส่วนที่ 2: ช่องพิมพ์เพิ่มรายชื่อใหม่กรณีพิเศษ -->
+        <p style="font-size: 16px; font-weight: bold; margin-bottom: 8px;">➕ กรอกรายชื่อโรงเรียนเพิ่มเติมอื่นๆ (ถ้ามี, 1 โรงเรียนต่อ 1 บรรทัด):</p>
+        <textarea id="namesInput" rows="4" placeholder="กรอกชื่อโรงเรียนเสริมที่ไม่มีในตารางด้านบน..."></textarea>
+        <br><br>
+        
+        <button class="btn-main" onclick="generateEnvelopes()">สร้างซองจดหมายและสั่งพิมพ์ทันที</button>
+        
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 30px 0;">
+
+        <!-- ส่วนคู่มือแนะนำอยู่ด้านล่างสุดเหมือนเดิม -->
+        <h3 style="color: #666; font-size: 16px; margin-bottom: 15px;">📋 คู่มือแนะนำการใช้งานและการตั้งค่า (เลื่อนลงมาดูเมื่อต้องการทบทวน)</h3>
+        
+        <div class="settings-flex-box">
+            <div class="settings-text">
+                <strong style="font-size: 16px; color: #0056b3;">⚙️ วิธีตั้งค่าหน้าต่างสั่งพิมพ์ (Print Settings):</strong>
+                <ul style="margin: 8px 0 0 0; padding-left: 20px;">
+                    <li>ในช่อง <b>รูปแบบ (Orientation)</b> ให้เลือกเป็น <b>แนวนอน</b></li>
+                    <li>ในช่อง <b>ขนาดกระดาษ (Paper Size)</b> ให้เลือกเป็น <b>DL</b></li>
+                    <li>ในช่อง <b>สองด้าน (Two-sided)</b> ให้ <b>ไม่ต้องติ๊กเลือก (Untick)</b> พิมพ์ทั้ง 2 ด้าน</li>
+                    <li>ในช่อง <b>ตัวเลือก (Options)</b> ตรง กราฟิกพื้นหลัง ให้ <b>ไม่ต้องติ๊กเลือก (Untick)</b></li>
+                </ul>
+            </div>
+            
+            <div class="settings-image-area">
+                <img src="ตั้งค่าหน้ากระดาษ.png" alt="คู่มือการตั้งค่าหน้าจอ">
+            </div>
+        </div>
+
+        <div class="instruction-box">
+            <strong style="font-size: 16px; color: #d35400;">🖨️ วิธีวางซองจดหมายในถาด :</strong>
+            <ul style="margin: 8px 0; padding-left: 20px; list-style-type: none;">
+                <li style="margin-bottom: 8px;"><span class="red-alert-text">⚠️ ขั้นตอนแรกก่อนใส่ถาด:</span> <b>ตรวจสอบซองทุกใบให้หันไปในแนวเดียวกันทั้งหมด ห้ามมีใบใดใบหนึ่งสลับหัวท้ายเด็ดขาด!</b></li>
+                <li>• คว่ำหน้าซองลงเสมอ (เอาด้านเรียบลงด้านล่าง เอาด้านที่มีรอยพับหงายขึ้นมา)</li>
+                <li>• หันฝาพับไปทางซ้ายมือ (หันส่วนหัวซองหรือฝาเปิดไปทางซ้าย)</li>
+                <li>• บีบ<span class="green-text">ตัวล็อคสีเขียว</span>ในถาดกระดาษขยับเข้ามาให้หนีบพอดีกับตัวซองจดหมายเพื่อไม่ให้กระดาษเบี้ยว</li>
+            </ul>
+
+            <div style="text-align: center; margin-top: 15px;">
+                <span style="font-size: 13px; color: #666; display: block; margin-bottom: 5px;">ภาพจำลองการวางในถาดเครื่องพิมพ์ (มองจากด้านบนเหมือนรูป)</span>
+                
+                <div style="display: flex; justify-content: center; align-items: flex-end; gap: 30px; margin-top: 15px; flex-wrap: wrap;">
+                    <div style="text-align: center;">
+                        <span style="font-size: 13px; color: #666; display: block; margin-bottom: 5px;">📸 ภาพถ่ายการวางจริงในถาด</span>
+                        <img src="tray.png" alt="ภาพถ่ายถาดเครื่องพิมพ์จริง" style="width: 160px; height: auto; border: 2px solid #ccc; border-radius: 4px; display: block; margin: 0 auto;">
+                    </div>
+
+                    <div style="text-align: center;">
+                        <span style="font-size: 13px; color: #666; display: block; margin-bottom: 5px;">📐 แผนภาพจำลองมุมมองจากด้านบน</span>
+                        <div class="tray-container" style="margin-top: 0;">
+                            <div class="arrow-left">➔</div>
+                            <div class="green-guide-left"></div>
+                            <div style="font-size: 11px; color: #444; margin-bottom: 5px;">[ ด้านในเครื่องพิมพ์ ]</div>
+                            <div class="envelope-diagram" style="margin: 0 auto;">
+                                <div class="flap-line">ฝาพับ<br>ซ้าย</div>
+                                <div style="margin-top: 10px; transform: rotate(90deg); white-space: nowrap;">( คว่ำหน้าซองลง )</div>
+                                <div style="font-size: 9px; color: #888;">ท้ายซอง</div>
+                            </div>
+                            <div style="font-size: 11px; color: #444; margin-top: 5px;">[ ด้านหน้าเครื่องพิมพ์ ]</div>
+                            <div class="green-guide-right"></div>
+                            <div class="arrow-right">⬅</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="printArea"></div>
+
+    <script>
+        // ฟังก์ชันช่วย ติ๊กเลือกทั้งหมด / ยกเลิกทั้งหมด ในตาราง
+        function toggleAllCheckboxes(status) {
+            const checkboxes = document.querySelectorAll('.school-cb');
+            checkboxes.forEach(cb => cb.checked = status);
+        }
+
+        function generateEnvelopes() {
+            const printArea = document.getElementById('printArea');
+            printArea.innerHTML = ''; 
+            let hasContent = false;
+            
+            // รวบรวมรายชื่อโรงเรียนที่รวมเข้าคิวพิมพ์ทั้งหมด
+            let finalList = [];
+
+            // 1. ดึงข้อมูลจากโรงเรียนประจำในตาราง (เฉพาะอันที่ถูกติ๊กถูก)
+            const checkedSchools = document.querySelectorAll('.school-cb:checked');
+            checkedSchools.forEach(cb => {
+                finalList.push(cb.value);
+            });
+
+            // 2. ดึงข้อมูลจากช่องกรอกข้อความเพิ่มเติม (Textarea)
+            const inputText = document.getElementById('namesInput').value;
+            const lines = inputText.split('\n');
+            lines.forEach(line => {
+                if(line.trim() !== "") {
+                    finalList.push(line.trim());
+                }
+            });
+
+            // นำรายชื่อทั้งหมดมาประมวลผลล้างคำซ้ำซ้อนและสร้างซองจดหมาย
+            finalList.forEach(rawName => {
+                let cleanedName = rawName.trim();
+                
+                cleanedName = cleanedName.replace(/^(เรียน\s*ผู้อำนวยการโรงเรียน|เรียน\s*ผู้อำนวยการ|ผู้อำนวยการโรงเรียน|ผู้อำนวยการ|เรียน)/g, '');
+                cleanedName = cleanedName.trim();
+                
+                if (!cleanedName.startsWith("โรงเรียน") && cleanedName !== "") {
+                    cleanedName = "โรงเรียน" + cleanedName;
+                }
+
+                if (cleanedName !== "โรงเรียน" && cleanedName !== "") {
+                    hasContent = true;
+                    const env = document.createElement('div');
+                    env.className = 'envelope';
+                    env.innerHTML = `เรียน ผู้อำนวยการ${cleanedName}`;
+                    printArea.appendChild(env);
+                }
+            });
+            
+            if (hasContent) {
+                setTimeout(() => { window.print(); }, 300);
+            } else {
+                alert("กรุณาติ๊กเลือกโรงเรียนในตาราง หรือกรอกรายชื่อเพิ่มเติมอย่างน้อย 1 รายชื่อก่อนสั่งพิมพ์");
+            }
+        }
+    </script>
+</body>
+</html>
